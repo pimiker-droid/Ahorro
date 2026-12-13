@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reto de ahorro 1–200</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reto 20.100">
+<style>
+:root{--bg:#f6f7f4;--surface:#fff;--text:#1d2a24;--muted:#66756c;--accent:#1f8a5b;--accent-text:#fff;--border:#d9dfd9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--surface:#1b2620;--text:#e8f0ea;--muted:#93a69b;--accent:#3fbf86;--accent-text:#08140e;--border:#2c3a32;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a16;--surface:#1b2620;--text:#e8f0ea;--muted:#93a69b;--accent:#3fbf86;--accent-text:#08140e;--border:#2c3a32;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:14px 16px 12px;border-bottom:1px solid var(--border);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font-size:1.15rem;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:.75rem}
+.stat b{font-size:1.25rem}
+.bar{height:10px;background:var(--border);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.pct{font-size:.8rem;color:var(--muted);margin-top:6px}
+main{padding:14px 16px 28px;max-width:720px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.cell{font:inherit;font-weight:600;padding:12px 0;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.cell.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.cell.on::after{content:" ✓";font-size:.8em}
+.foot{margin-top:18px;text-align:center}
+.reset{font:inherit;color:var(--muted);background:none;border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer}
+.reset.warn{color:#fff;background:#c0392b;border-color:#c0392b}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reto de ahorro 1–200 · 20.100 €</h1>
+  <div class="stats">
+    <div class="stat"><small>Ahorrado</small><b id="saved">0 €</b></div>
+    <div class="stat"><small>Me falta</small><b id="left">20.100 €</b></div>
+  </div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="pct" id="pct">0 de 200 casillas</div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="foot"><button id="gsave" style="font:inherit;font-weight:700;padding:12px 28px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-bottom:10px">Guardar</button><div class="pct" id="st" style="margin-bottom:10px"></div><div class="pct">Tu código de progreso (cópialo y guárdalo en Notas):</div><div style="display:flex;gap:6px;margin:6px 0 10px"><input id="code" readonly style="flex:1;min-width:0;font:inherit;font-size:.8rem;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)"><button class="reset" id="copy">Copiar</button></div><div style="display:flex;gap:6px;margin-bottom:14px"><input id="paste" placeholder="Pega aquí tu código" style="flex:1;min-width:0;font:inherit;font-size:.8rem;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)"><button class="reset" id="load">Restaurar</button></div><button class="reset" id="reset">Reiniciar reto</button></div>
+</main>
+<script>
+const TOTAL=20100,KEY="reto-ahorro-200";
+const fmt=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0,useGrouping:"always"}).format(n);
+let done=new Set();
+try{const s=localStorage.getItem(KEY);if(s)done=new Set(JSON.parse(s))}catch(e){}
+let docRef=null,timer;
+const setStatus=t=>{document.getElementById("st").textContent=t};
+function push(){clearTimeout(timer);timer=setTimeoutdocument.getElementById("copy").onclick=async()=>{const i=document.getElementById("code");try{await navigator.clipboard.writeText(i.value);setStatus("Código copiado ✓")}catch(e){i.select();i.setSelectionRange(0,99);setStatus("Selecciónalo y cópialo manualmente")}};
+document.getElementById("load").onclick=()=>{const d=dec(document.getElementById("paste").value.trim().replace(/^#?p?/,""));if(!d){setStatus("Código no válido");return}done=d;render();save();document.getElementById("paste").value="";setStatus("Progreso restaurado ✓")};
+document.getElementById("gsave").onclick=()=>{save();setStatus("Guardado en este dispositivo ✓")};
+</script>
+</body>
+</html>
